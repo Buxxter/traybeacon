@@ -5,6 +5,7 @@ package win32
 
 import (
 	"errors"
+	"fmt"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -29,7 +30,11 @@ const (
 	WM_CLOSE       = 0x0010
 	WM_COMMAND     = 0x0111
 	WM_CONTEXTMENU = 0x007B
+	WM_SETICON     = 0x0080
 	WM_APP         = 0x8000
+
+	ICON_SMALL = 0
+	ICON_BIG   = 1
 
 	WM_LBUTTONUP = 0x0202
 	WM_RBUTTONUP = 0x0205
@@ -150,6 +155,8 @@ var (
 	procLoadIconW              = user32.NewProc("LoadIconW")
 	procFindWindowW            = user32.NewProc("FindWindowW")
 	procMessageBoxW            = user32.NewProc("MessageBoxW")
+	procSendMessageW           = user32.NewProc("SendMessageW")
+	procSetAppUserModelID      = shell32.NewProc("SetCurrentProcessExplicitAppUserModelID")
 	procDestroyIcon            = user32.NewProc("DestroyIcon")
 	procCreateIconFromResource = user32.NewProc("CreateIconFromResourceEx")
 
@@ -455,6 +462,26 @@ func SetClipboardText(hwnd HWND, text string) error {
 		return setErr
 	}
 	return nil
+}
+
+// SendMessage sends a message to a window and waits for it to be processed.
+func SendMessage(hwnd HWND, msg uint32, wParam, lParam uintptr) uintptr {
+	r1, _, _ := procSendMessageW.Call(uintptr(hwnd), uintptr(msg), wParam, lParam)
+	return r1
+}
+
+// SetAppUserModelID sets the explicit AppUserModelID of the process, so that
+// the shell uses a stable application identity (icon, grouping).
+func SetAppUserModelID(id string) error {
+	idPtr, err := windows.UTF16PtrFromString(id)
+	if err != nil {
+		return err
+	}
+	result, _, callErr := procSetAppUserModelID.Call(uintptr(unsafe.Pointer(idPtr)))
+	if int32(result) != 0 {
+		return fmt.Errorf("SetCurrentProcessExplicitAppUserModelID failed: HRESULT 0x%08x", uint32(result))
+	}
+	return callErr
 }
 
 // MessageBox displays a modal message box.

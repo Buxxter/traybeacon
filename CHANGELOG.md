@@ -33,5 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Task Manager now shows the application name instead of the long description.
 - The hidden window registers the application icon.
+- Explicit AppUserModelID and window icons, so the shell and Task Manager use
+  the application identity consistently.
 - Release notes no longer include merge commits.
 - GitHub Actions updated to Node 24-based versions.

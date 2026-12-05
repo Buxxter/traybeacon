@@ -136,12 +136,13 @@ func (a *App) run() error {
 		return err
 	}
 
+	icon := appIcon(instance)
 	class := win32.WNDCLASSEX{
 		CbSize:        uint32(unsafe.Sizeof(win32.WNDCLASSEX{})),
 		LpfnWndProc:   a.callback,
 		HInstance:     instance,
-		HIcon:         appIcon(instance),
-		HIconSm:       appIcon(instance),
+		HIcon:         icon,
+		HIconSm:       icon,
 		LpszClassName: classPtr,
 	}
 	if _, err := win32.RegisterClassEx(&class); err != nil {
@@ -159,6 +160,11 @@ func (a *App) run() error {
 	a.mu.Lock()
 	a.hwnd = hwnd
 	a.mu.Unlock()
+
+	if icon != 0 {
+		win32.SendMessage(hwnd, win32.WM_SETICON, win32.ICON_BIG, uintptr(icon))
+		win32.SendMessage(hwnd, win32.WM_SETICON, win32.ICON_SMALL, uintptr(icon))
+	}
 
 	a.taskbarCreated = win32.RegisterWindowMessage("TaskbarCreated")
 
