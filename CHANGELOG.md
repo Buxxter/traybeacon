@@ -8,7 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-
 - Architecture description (`docs/architecture.md`) and the ADR set
   (ADR 0001–0012).
 - Task backlog for the MVP and a YAML configuration example.
@@ -29,3 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plus "Open repository" and "Copy repository URL" menu actions.
 - Context menu regrouped into `Config` and `Help` submenus; autostart is a
   single checkable `Start at logon` item.
+
+### Fixed
+
+- Task Manager now shows the application name instead of the long description.
+- The hidden window registers the application icon.
+- Explicit AppUserModelID and window icons, so the shell and Task Manager use
+  the application identity consistently.
+- Release notes no longer include merge commits.
+- GitHub Actions updated to Node 24-based versions.
