@@ -40,6 +40,11 @@ GoReleaser, workflow по тегу и чек-лист готовы. Локаль
   манифест `per-monitor v2`, version info), `go-winres` → `.syso`,
   `scripts/build.ps1` с `-Arch`/`-SkipResources`, `.goreleaser.yaml`,
   `release.yml` по тегу `v*`, `docs/manual-test-checklist.md`.
+- Добавлен пункт меню «About Tray Beacon»: версия, адрес репозитория,
+  лицензия и путь к `config.yaml` (задача 0013).
+- Меню перегруппировано: подменю `Config` и `Help`, автозапуск — один
+  пункт `Start at logon` с галочкой. Окно About с выделяемым текстом —
+  задача 0014 в бэклоге.
 
 ## Ключевые решения (кратко)
 

@@ -166,9 +166,10 @@ same suffix.
 
 - tracker statuses (disabled entries);
 - `Show "<label>" for 20 seconds` for hidden trackers;
-- `Reload config` — re-read the file immediately;
-- `Open config.yaml`;
-- `Enable autostart` / `Disable autostart`;
+- `Config` submenu: `Reload config`, `Open config.yaml`;
+- `Start at logon` — checked when autostart is enabled;
+- `Help` submenu: `About Tray Beacon`, `Open repository`,
+  `Copy repository URL`;
 - `Exit`.
 
 ## Logging
@@ -210,7 +211,8 @@ The result is a single self-contained `.exe` with no console window. The
 version info) with go-winres; the first run downloads the tool into the Go
 module cache. Use `-SkipResources` for an offline build when
 `cmd/traybeacon/rsrc_windows_amd64.syso` already exists. The `-Arch` parameter
-selects the target architecture.
+selects the target architecture. The script refuses to build while an instance
+is running from the output path — exit Tray Beacon first.
 
 ## Tests
 

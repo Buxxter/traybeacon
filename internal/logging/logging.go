@@ -50,6 +50,11 @@ func (l *Logger) Close() error {
 	return l.file.Close()
 }
 
+// Path returns the resolved log file path.
+func Path() string {
+	return logPath()
+}
+
 func logPath() string {
 	if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
 		full := filepath.Join(dir, dirName)

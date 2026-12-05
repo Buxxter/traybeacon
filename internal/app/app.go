@@ -39,22 +39,34 @@ type manager struct {
 	last        map[string]string
 }
 
+// Options configures the application.
+type Options struct {
+	ConfigPath string
+	Logger     *slog.Logger
+	Version    string
+	Repository string
+	LogPath    string
+}
+
 // Run starts the application and blocks until the user chooses Exit.
-func Run(configPath string, logger *slog.Logger) error {
+func Run(opts Options) error {
 	manager := &manager{
-		configPath:  configPath,
+		configPath:  opts.ConfigPath,
 		iconSet:     icons.New(),
-		logger:      logger.With("component", "app"),
+		logger:      opts.Logger.With("component", "app"),
 		revealUntil: make(map[string]time.Time),
 		last:        make(map[string]string),
 	}
 	manager.controller = tray.New(tray.Options{
-		ConfigPath:       configPath,
+		ConfigPath:       opts.ConfigPath,
 		OnReload:         manager.forceReload,
 		OnReveal:         manager.reveal,
-		Logger:           logger,
+		Logger:           opts.Logger,
 		AutostartEnabled: manager.autostartEnabled,
 		OnAutostart:      manager.setAutostart,
+		Version:          opts.Version,
+		Repository:       opts.Repository,
+		LogPath:          opts.LogPath,
 	})
 
 	manager.reloadAndPublish()

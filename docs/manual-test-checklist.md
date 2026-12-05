@@ -45,8 +45,11 @@ Run every item on a machine without Go installed. Mark `[x]` when passed.
 ## Menu
 
 - [ ] Status lines are disabled and readable.
-- [ ] `Open config.yaml` opens the file in the default editor.
-- [ ] `Enable autostart` / `Disable autostart` toggles the Run value.
+- [ ] `Config` submenu: `Reload config` and `Open config.yaml` work.
+- [ ] `Start at logon` toggles the Run value and shows a check mark.
+- [ ] `Help` submenu: About shows the version, repository URL, config and log
+      paths; `Open repository` opens the project page; `Copy repository URL`
+      puts the URL on the clipboard.
 - [ ] `Exit` removes all icons and ends the process.
 
 ## Autostart
