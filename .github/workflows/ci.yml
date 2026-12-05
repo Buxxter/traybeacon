@@ -27,5 +27,15 @@ jobs:
       - name: Test
         run: go test ./...
 
+      - name: Generate Windows resources
+        run: go run github.com/tc-hib/go-winres@v0.3.3 make --in cmd/traybeacon/winres.json --out cmd/traybeacon/rsrc --arch amd64
+
       - name: Build
         run: go build -trimpath -ldflags="-H=windowsgui -s -w" -o bin/traybeacon.exe ./cmd/traybeacon
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: traybeacon-windows-amd64
+          path: bin/traybeacon.exe
+          if-no-files-found: error

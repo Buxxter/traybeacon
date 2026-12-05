@@ -323,6 +323,22 @@ func LoadIcon(instance HINSTANCE, id uintptr) (HICON, error) {
 	return HICON(r1), nil
 }
 
+// LoadIconResource loads an icon from the executable's resources by name.
+func LoadIconResource(instance HINSTANCE, name string) (HICON, error) {
+	namePtr, err := windows.UTF16PtrFromString(name)
+	if err != nil {
+		return 0, err
+	}
+	r1, _, callErr := procLoadIconW.Call(
+		uintptr(instance),
+		uintptr(unsafe.Pointer(namePtr)),
+	)
+	if r1 == 0 {
+		return 0, callErr
+	}
+	return HICON(r1), nil
+}
+
 // ShellNotifyIcon adds, modifies or deletes a notification area icon.
 func ShellNotifyIcon(action uint32, data *NOTIFYICONDATA) error {
 	r1, _, err := procShellNotifyIconW.Call(uintptr(action), uintptr(unsafe.Pointer(data)))

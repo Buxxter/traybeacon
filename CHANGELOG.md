@@ -23,3 +23,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single instance, rotating structured log and autostart management from the
   menu and the command line.
 - Bilingual README (`README.md`, `README.ru.md`).
+- Release packaging: go-winres resources (icon, manifest, version info),
+  GoReleaser configuration, release workflow and a manual test checklist.
