@@ -25,6 +25,7 @@ const (
 	configName          = "config.yaml"
 	singleInstanceMutex = `Local\traybeacon-singleton`
 	repositoryURL       = "https://github.com/buxxter/traybeacon"
+	appUserModelID      = "Buxxter.TrayBeacon"
 )
 
 // version is injected at build time:
@@ -65,6 +66,10 @@ func main() {
 
 func run(logger *slog.Logger) error {
 	log := logger.With("component", "main")
+
+	if err := win32.SetAppUserModelID(appUserModelID); err != nil {
+		log.Warn("set app user model id", "error", err)
+	}
 
 	executable, err := os.Executable()
 	if err != nil {
