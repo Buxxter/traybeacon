@@ -231,6 +231,15 @@ position. After an Explorer restart the icons are re-added automatically.
 Design documents — architecture, ADRs and the task backlog — live in
 [docs/](docs/) and are written in Russian.
 
+## Known issues
+
+- Windows 10 Task Manager may show an icon inherited from the shell cache or
+  from a tray tracker instead of the application icon; Windows 11 shows the
+  application icon. The tray icon and the executable icon are correct.
+- There is no auto-update: check the releases page manually.
+- The executable is not code-signed, so SmartScreen may warn on first launch.
+- Local icon files and x86 builds are not supported yet.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). The bundled icon set is Material Design Icons,
