@@ -6,8 +6,8 @@ configured in YAML and reloaded on the fly.
 
 Русская версия: [README.ru.md](README.ru.md).
 
-> Status: usable, but there is no release build/packaging yet. Windows 10/11
-> x64 is the supported platform.
+> Status: MVP, distributed as a GitHub release. Windows 10/11 x64 is the
+> supported platform.
 
 ## Features
 
