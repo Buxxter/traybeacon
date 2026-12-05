@@ -214,7 +214,7 @@ func (m *manager) iconsLocked(now time.Time) ([]tray.Icon, []tray.Status) {
 
 		hicon, err := m.iconSet.HICON(state.Icon, state.Color)
 		if err != nil {
-			hicon = infoIcon()
+			hicon = appIcon()
 		}
 		icons = append(icons, tray.Icon{
 			Name:    tracker.ID,
@@ -230,7 +230,18 @@ func (m *manager) iconsLocked(now time.Time) ([]tray.Icon, []tray.Status) {
 }
 
 func serviceIcon(tooltip string) tray.Icon {
-	return tray.Icon{Name: tooltip, Tooltip: tooltip, HIcon: infoIcon()}
+	return tray.Icon{Name: tooltip, Tooltip: tooltip, HIcon: appIcon()}
+}
+
+// appIcon returns the application icon embedded in the executable, with the
+// stock information icon as a fallback (for builds without resources).
+func appIcon() win32.HICON {
+	if instance, err := win32.GetModuleHandle(); err == nil {
+		if hicon, err := win32.LoadIconResource(instance, "APP"); err == nil {
+			return hicon
+		}
+	}
+	return infoIcon()
 }
 
 func infoIcon() win32.HICON {

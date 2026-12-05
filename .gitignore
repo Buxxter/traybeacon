@@ -1,6 +1,7 @@
 # Build output
 bin/
 *.exe
+*.syso
 
 # Cache and logs
 .cache/

@@ -66,7 +66,8 @@
 ## 4. Структура каталогов и пакеты
 
 ```
-cmd/traybeacon/        main: флаги, инициализация, запуск app.Run
+cmd/traybeacon/main.go   main: флаги, инициализация, запуск app.Run
+cmd/traybeacon/winres.json  ресурсы .exe: иконка, манифест, version info
 internal/app/             жизненный цикл, тикер, оркестрация, выход
 internal/config/          загрузка, валидация, наблюдение за файлом
 internal/schedule/        разбор cron/time, вычисление активного правила
@@ -79,12 +80,14 @@ assets/mdi/VERSION        версия набора MDI
 assets/app-icon/          исходники иконки приложения (psd и png 16–256)
 assets/config.template.yaml  шаблон config.yaml для первого запуска (ADR 0011)
 scripts/update-mdi.ps1    пересборка zip из фиксированного тега MDI
-scripts/build.ps1         сборка bin/traybeacon.exe
-docs/                     архитектура, ADR, задачи
+scripts/build.ps1         сборка bin/traybeacon.exe + генерация ресурсов
+docs/                     архитектура, ADR, задачи, чек-лист релиза
 config.example.yaml       пример конфигурации (значения на английском)
 README.md, README.ru.md   документация для пользователя (EN / RU)
 LICENSE, NOTICE, CHANGELOG.md
+.goreleaser.yaml          релизные артефакты, zip, checksums
 .github/workflows/ci.yml  go vet, go test, build на windows-latest
+.github/workflows/release.yml  релиз по тегу v*
 ```
 
 Пакет `win32` не знает о конфиге и трекерах, `tray` не знает о расписании,
@@ -293,13 +296,22 @@ return tracker.base
 ## 13. Сборка и выпуск
 
 ```
-go build -trimpath -ldflags="-H=windowsgui -s -w" -o bin/traybeacon.exe ./cmd/traybeacon
+.\scripts\build.ps1                  # ресурсы + сборка
+.\scripts\build.ps1 -SkipResources   # офлайн, если .syso уже сгенерирован
 ```
 
-`CGO_ENABLED=0`, `GOOS=windows GOARCH=amd64`. Метаданные `.exe`
-(версия, иконка) — опционально через `goversioninfo`; релизный артефакт
-собирается скриптом `scripts/build.ps1` и проверяется на чистой машине.
-Обновление набора иконок — `scripts/update-mdi.ps1` + пересборка.
+`CGO_ENABLED=0`, `GOARCH=amd64` (параметр `-Arch`). Ресурсы `.exe` —
+иконка 16/32/48/256, манифест `per-monitor v2`/`asInvoker` и version info —
+генерируются `go-winres` из `cmd/traybeacon/winres.json` в
+`cmd/traybeacon/rsrc_windows_<arch>.syso`; файл не коммитится. Прямой
+`go build` без ресурсов тоже работает, но `.exe` остаётся без иконки
+и версии.
+
+Релиз собирается GoReleaser по `.goreleaser.yaml` в workflow
+`.github/workflows/release.yml` при пуше тега `v*`: zip-архив
+`windows_amd64`, checksums, GitHub Release. Чек-лист ручной проверки —
+`docs/manual-test-checklist.md`. Обновление набора иконок —
+`scripts/update-mdi.ps1` + пересборка.
 
 ## 14. Тестирование
 

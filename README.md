@@ -41,6 +41,12 @@ configured in YAML and reloaded on the fly.
 3. Edit the trackers and save the file — changes apply within 15 seconds.
 4. Right-click any tray icon for the menu.
 
+### Install from a release
+
+Download `traybeacon_<version>_windows_amd64.zip` from
+[GitHub Releases](https://github.com/buxxter/traybeacon/releases), extract it
+anywhere and run `traybeacon.exe`.
+
 Minimal configuration:
 
 ```yaml
@@ -199,6 +205,12 @@ go build -trimpath -ldflags="-H=windowsgui -s -w" -o bin/traybeacon.exe ./cmd/tr
 
 The result is a single self-contained `.exe` with no console window. The
 `-H=windowsgui` flag matters: without it the binary is a console application.
+
+`build.ps1` additionally generates the executable resources (icon, manifest,
+version info) with go-winres; the first run downloads the tool into the Go
+module cache. Use `-SkipResources` for an offline build when
+`cmd/traybeacon/rsrc_windows_amd64.syso` already exists. The `-Arch` parameter
+selects the target architecture.
 
 ## Tests
 

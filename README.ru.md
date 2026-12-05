@@ -36,6 +36,12 @@ English version: [README.md](README.md).
 3. Отредактируйте трекеры и сохраните файл — изменения применятся в течение 15 секунд или принудительно из контекстного меню.
 4. Правый клик по иконке — контекстное меню.
 
+### Установка из релиза
+
+Скачайте `traybeacon_<version>_windows_amd64.zip` из
+[GitHub Releases](https://github.com/buxxter/traybeacon/releases), распакуйте
+в любое место и запустите `traybeacon.exe`.
+
 Минимальный конфиг:
 
 ```yaml
@@ -171,6 +177,12 @@ go build -trimpath -ldflags="-H=windowsgui -s -w" -o bin/traybeacon.exe ./cmd/tr
 ```
 
 Результат — один самодостаточный `.exe` без окна консоли. Флаг `-H=windowsgui` важен: без него получится консольное приложение.
+
+`build.ps1` дополнительно генерирует ресурсы `.exe` (иконка, манифест,
+version info) через go-winres; при первом запуске инструмент скачивается
+в кэш модулей Go. Для офлайн-сборки с уже готовым
+`cmd/traybeacon/rsrc_windows_amd64.syso` используйте `-SkipResources`.
+Параметр `-Arch` задаёт целевую архитектуру.
 
 ## Тесты
 
