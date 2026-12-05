@@ -31,8 +31,10 @@ changelog:
   sort: asc
   filters:
     exclude:
+      - "^Merge"
       - "^docs:"
       - "^chore:"
+      - "^ci:"
       - "^test:"
 
 release:

@@ -140,6 +140,8 @@ func (a *App) run() error {
 		CbSize:        uint32(unsafe.Sizeof(win32.WNDCLASSEX{})),
 		LpfnWndProc:   a.callback,
 		HInstance:     instance,
+		HIcon:         appIcon(instance),
+		HIconSm:       appIcon(instance),
 		LpszClassName: classPtr,
 	}
 	if _, err := win32.RegisterClassEx(&class); err != nil {
@@ -230,6 +232,16 @@ func (a *App) removeIcons() {
 		_ = win32.ShellNotifyIcon(win32.NIM_DELETE, nid)
 		delete(a.nids, name)
 	}
+}
+
+// appIcon returns the application icon from the executable resources, or 0
+// when the build has no resources.
+func appIcon(instance win32.HINSTANCE) win32.HICON {
+	hicon, err := win32.LoadIconResource(instance, "APP")
+	if err != nil {
+		return 0
+	}
+	return hicon
 }
 
 func (a *App) messageLoop() error {

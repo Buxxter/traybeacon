@@ -30,7 +30,7 @@
         "info": {
           "0409": {
             "CompanyName": "Buxxter",
-            "FileDescription": "Scheduled notification-area indicators",
+            "FileDescription": "Tray Beacon",
             "FileVersion": "0.1.0.0",
             "InternalName": "traybeacon",
             "LegalCopyright": "Copyright (c) 2026 Buxxter. MIT License.",
