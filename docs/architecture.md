@@ -263,9 +263,11 @@ return tracker.base
   для маршрутизации кликов. `NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP`.
 - Клик: `WM_CONTEXTMENU` из callback-сообщения → меню.
 - Меню: строки-статусы видимых трекеров (disabled), для скрытых —
-  «Show "<label>" for 20 seconds» (ADR 0012), «Reload config»,
-  «Open config.yaml», «Enable autostart» / «Disable autostart»,
-  «Выход». Перед `TrackPopupMenu` —
+  «Show "<label>" for 20 seconds» (ADR 0012); подменю `Config`
+  («Reload config», «Open config.yaml»); пункт `Start at logon`
+  с галочкой при включённом автозапуске; подменю `Help`
+  («About Tray Beacon», «Open repository», «Copy repository URL»);
+  «Exit». Перед `TrackPopupMenu` —
   `SetForegroundWindow(hwnd)`, после — `PostMessage(WM_NULL)`, иначе меню
   не закрывается по клику вне его.
 - Перезапуск Explorer: по `TaskbarCreated` — повторный `NIM_ADD` всех

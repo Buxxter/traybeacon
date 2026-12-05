@@ -25,3 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bilingual README (`README.md`, `README.ru.md`).
 - Release packaging: go-winres resources (icon, manifest, version info),
   GoReleaser configuration, release workflow and a manual test checklist.
+- About dialog with version, repository URL, license, config and log paths,
+  plus "Open repository" and "Copy repository URL" menu actions.
+- Context menu regrouped into `Config` and `Help` submenus; autostart is a
+  single checkable `Start at logon` item.

@@ -22,6 +22,9 @@ const (
 	commandReload     = 2
 	commandOpenFile   = 3
 	commandAutostart  = 4
+	commandAbout      = 5
+	commandOpenRepo   = 6
+	commandCopyRepo   = 7
 	revealCommandBase = 100
 
 	// WindowClass is the class name of the hidden top-level window.
@@ -60,6 +63,12 @@ type Options struct {
 	AutostartEnabled func() bool
 	// OnAutostart enables or disables autostart.
 	OnAutostart func(enable bool)
+	// Version is shown in the About dialog.
+	Version string
+	// Repository is the project URL shown in the About dialog.
+	Repository string
+	// LogPath is the log file path shown in the About dialog.
+	LogPath string
 }
 
 // App is a running tray application. The icon set can be replaced at any
@@ -305,15 +314,29 @@ func (a *App) showMenu() {
 	if len(statuses) > 0 {
 		_ = win32.AppendMenu(menu, win32.MF_SEPARATOR, 0, "")
 	}
-	_ = win32.AppendMenu(menu, win32.MF_STRING, commandReload, "Reload config")
-	_ = win32.AppendMenu(menu, win32.MF_STRING, commandOpenFile, "Open config.yaml")
-
 	autostartEnabled := a.options.AutostartEnabled != nil && a.options.AutostartEnabled()
-	if autostartEnabled {
-		_ = win32.AppendMenu(menu, win32.MF_STRING, commandAutostart, "Disable autostart")
-	} else {
-		_ = win32.AppendMenu(menu, win32.MF_STRING, commandAutostart, "Enable autostart")
+
+	configMenu, menuErr := win32.CreatePopupMenu()
+	if menuErr == nil {
+		_ = win32.AppendMenu(configMenu, win32.MF_STRING, commandReload, "Reload config")
+		_ = win32.AppendMenu(configMenu, win32.MF_STRING, commandOpenFile, "Open config.yaml")
+		_ = win32.AppendMenu(menu, win32.MF_POPUP, uintptr(configMenu), "Config")
 	}
+
+	autostartFlags := uint32(win32.MF_STRING)
+	if autostartEnabled {
+		autostartFlags |= win32.MF_CHECKED
+	}
+	_ = win32.AppendMenu(menu, autostartFlags, commandAutostart, "Start at logon")
+
+	helpMenu, menuErr := win32.CreatePopupMenu()
+	if menuErr == nil {
+		_ = win32.AppendMenu(helpMenu, win32.MF_STRING, commandAbout, "About Tray Beacon")
+		_ = win32.AppendMenu(helpMenu, win32.MF_STRING, commandOpenRepo, "Open repository")
+		_ = win32.AppendMenu(helpMenu, win32.MF_STRING, commandCopyRepo, "Copy repository URL")
+		_ = win32.AppendMenu(menu, win32.MF_POPUP, uintptr(helpMenu), "Help")
+	}
+
 	_ = win32.AppendMenu(menu, win32.MF_STRING, commandExit, "Exit")
 
 	pt, err := win32.GetCursorPos()
@@ -347,11 +370,37 @@ func (a *App) showMenu() {
 		if a.options.OnAutostart != nil {
 			a.options.OnAutostart(!autostartEnabled)
 		}
+	case commandAbout:
+		a.showAbout()
+	case commandOpenRepo:
+		if a.options.Repository != "" {
+			_ = win32.ShellExecuteOpen(a.options.Repository)
+		}
+	case commandCopyRepo:
+		if a.options.Repository != "" {
+			_ = win32.SetClipboardText(a.hwnd, a.options.Repository)
+		}
 	default:
 		if id, ok := reveal[command]; ok && a.options.OnReveal != nil {
 			a.options.OnReveal(id)
 		}
 	}
+}
+
+func (a *App) showAbout() {
+	version := a.options.Version
+	if version == "" {
+		version = "dev"
+	}
+
+	text := fmt.Sprintf(
+		"Tray Beacon %s\n\n%s\n\nMIT License.\nIcons: Material Design Icons (Apache-2.0).\n\nConfig: %s\nLog:    %s",
+		version,
+		a.options.Repository,
+		a.options.ConfigPath,
+		a.options.LogPath,
+	)
+	_ = win32.MessageBox(a.hwnd, text, "About Tray Beacon", win32.MB_OK|win32.MB_ICONINFORMATION)
 }
 
 func (a *App) quit() {

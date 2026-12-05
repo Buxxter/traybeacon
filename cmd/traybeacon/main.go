@@ -24,6 +24,7 @@ import (
 const (
 	configName          = "config.yaml"
 	singleInstanceMutex = `Local\traybeacon-singleton`
+	repositoryURL       = "https://github.com/buxxter/traybeacon"
 )
 
 // version is injected at build time:
@@ -95,7 +96,13 @@ func run(logger *slog.Logger) error {
 	}
 
 	log.Info("config", "path", configPath)
-	return app.Run(configPath, logger)
+	return app.Run(app.Options{
+		ConfigPath: configPath,
+		Logger:     logger,
+		Version:    version,
+		Repository: repositoryURL,
+		LogPath:    logging.Path(),
+	})
 }
 
 func handleAutostart(action string) {

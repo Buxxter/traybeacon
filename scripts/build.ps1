@@ -11,6 +11,9 @@
     Resource generation downloads go-winres once (Go module cache); use
     -SkipResources for an offline build with an already generated .syso.
 
+    The script refuses to build while an instance is running from the output
+    path, because the executable file is locked.
+
 .PARAMETER Version
     Explicit version string. When empty, git describe --tags --always --dirty
     is used and "dev" is the fallback.
@@ -50,6 +53,21 @@ try {
         }
     }
 
+    $out = Join-Path $root $Output
+    $processName = [IO.Path]::GetFileNameWithoutExtension($Output)
+    $running = @(Get-Process -Name $processName -ErrorAction SilentlyContinue | Where-Object {
+        try {
+            $_.Path -and ([IO.Path]::GetFullPath($_.Path) -ieq $out)
+        }
+        catch {
+            $false
+        }
+    })
+    if ($running.Count -gt 0) {
+        $pids = ($running | ForEach-Object { $_.Id }) -join ", "
+        throw "Tray Beacon is running from $out (PID: $pids). Exit it before building."
+    }
+
     if (-not $SkipResources) {
         $fileVersion = "0.1.0.0"
         if ($Version -match '^v?(\d+)\.(\d+)\.(\d+)') {
@@ -69,7 +87,6 @@ try {
 
     $env:CGO_ENABLED = "0"
     $env:GOARCH = $Arch
-    $out = Join-Path $root $Output
     New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
 
     $ldflags = "-H=windowsgui -s -w -X main.version=$Version"

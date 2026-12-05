@@ -142,9 +142,10 @@ Windows сама решает, попадёт иконка в видимый у�
 
 - статусы трекеров (недоступные для нажатия строки);
 - `Show "<label>" for 20 seconds` для скрытых трекеров;
-- `Reload config` — перечитать файл немедленно;
-- `Open config.yaml`;
-- `Enable autostart` / `Disable autostart`;
+- подменю `Config`: `Reload config`, `Open config.yaml`;
+- `Start at logon` — с галочкой, когда автозапуск включён;
+- подменю `Help`: `About Tray Beacon`, `Open repository`,
+  `Copy repository URL`;
 - `Exit`.
 
 ## Логирование
@@ -182,7 +183,8 @@ go build -trimpath -ldflags="-H=windowsgui -s -w" -o bin/traybeacon.exe ./cmd/tr
 version info) через go-winres; при первом запуске инструмент скачивается
 в кэш модулей Go. Для офлайн-сборки с уже готовым
 `cmd/traybeacon/rsrc_windows_amd64.syso` используйте `-SkipResources`.
-Параметр `-Arch` задаёт целевую архитектуру.
+Параметр `-Arch` задаёт целевую архитектуру. Скрипт не собирает, пока
+из выходного пути запущен экземпляр приложения — сначала выйдите из него.
 
 ## Тесты
 

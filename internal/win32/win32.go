@@ -40,7 +40,12 @@ const (
 
 	MF_STRING    = 0x0000
 	MF_GRAYED    = 0x0001
+	MF_CHECKED   = 0x0008
+	MF_POPUP     = 0x0010
 	MF_SEPARATOR = 0x0800
+
+	MB_OK              = 0x00000000
+	MB_ICONINFORMATION = 0x00000040
 
 	IDI_APPLICATION = 32512
 	IDI_INFORMATION = 32516
@@ -144,12 +149,29 @@ var (
 	procGetCursorPos           = user32.NewProc("GetCursorPos")
 	procLoadIconW              = user32.NewProc("LoadIconW")
 	procFindWindowW            = user32.NewProc("FindWindowW")
+	procMessageBoxW            = user32.NewProc("MessageBoxW")
 	procDestroyIcon            = user32.NewProc("DestroyIcon")
 	procCreateIconFromResource = user32.NewProc("CreateIconFromResourceEx")
 
 	procShellNotifyIconW = shell32.NewProc("Shell_NotifyIconW")
 	procShellExecuteW    = shell32.NewProc("ShellExecuteW")
 	procGetModuleHandleW = kernel32.NewProc("GetModuleHandleW")
+
+	procOpenClipboard    = user32.NewProc("OpenClipboard")
+	procEmptyClipboard   = user32.NewProc("EmptyClipboard")
+	procSetClipboardData = user32.NewProc("SetClipboardData")
+	procCloseClipboard   = user32.NewProc("CloseClipboard")
+	procGlobalAlloc      = kernel32.NewProc("GlobalAlloc")
+	procGlobalLock       = kernel32.NewProc("GlobalLock")
+	procGlobalUnlock     = kernel32.NewProc("GlobalUnlock")
+	procGlobalFree       = kernel32.NewProc("GlobalFree")
+	procRtlMoveMemory    = kernel32.NewProc("RtlMoveMemory")
+)
+
+// Clipboard constants.
+const (
+	CF_UNICODETEXT = 13
+	GMEM_MOVEABLE  = 0x0002
 )
 
 // SW_SHOWNORMAL is the window state used by ShellExecute.
@@ -396,6 +418,65 @@ func CreateMutex(name string) (windows.Handle, bool, error) {
 // CloseHandle closes a kernel handle.
 func CloseHandle(handle windows.Handle) {
 	_ = windows.CloseHandle(handle)
+}
+
+// SetClipboardText copies text to the Windows clipboard.
+func SetClipboardText(hwnd HWND, text string) error {
+	utf16, err := windows.UTF16FromString(text)
+	if err != nil {
+		return err
+	}
+
+	if r1, _, callErr := procOpenClipboard.Call(uintptr(hwnd)); r1 == 0 {
+		return callErr
+	}
+	defer procCloseClipboard.Call()
+
+	if r1, _, callErr := procEmptyClipboard.Call(); r1 == 0 {
+		return callErr
+	}
+
+	size := uintptr(len(utf16) * 2)
+	handle, _, allocErr := procGlobalAlloc.Call(GMEM_MOVEABLE, size)
+	if handle == 0 {
+		return allocErr
+	}
+
+	ptr, _, _ := procGlobalLock.Call(handle)
+	if ptr == 0 {
+		procGlobalFree.Call(handle)
+		return errors.New("GlobalLock failed")
+	}
+	procRtlMoveMemory.Call(ptr, uintptr(unsafe.Pointer(&utf16[0])), size)
+	procGlobalUnlock.Call(handle)
+
+	if r1, _, setErr := procSetClipboardData.Call(CF_UNICODETEXT, handle); r1 == 0 {
+		procGlobalFree.Call(handle)
+		return setErr
+	}
+	return nil
+}
+
+// MessageBox displays a modal message box.
+func MessageBox(hwnd HWND, text, caption string, flags uint32) error {
+	textPtr, err := windows.UTF16PtrFromString(text)
+	if err != nil {
+		return err
+	}
+	captionPtr, err := windows.UTF16PtrFromString(caption)
+	if err != nil {
+		return err
+	}
+	r1, _, callErr := procMessageBoxW.Call(
+		uintptr(hwnd),
+		uintptr(unsafe.Pointer(textPtr)),
+		uintptr(unsafe.Pointer(captionPtr)),
+		uintptr(flags),
+	)
+	if r1 == 0 {
+		return callErr
+	}
+	return nil
 }
 
 // FindWindow finds a top-level window by class name.
