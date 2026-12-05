@@ -1,0 +1,17 @@
+# Build output
+bin/
+*.exe
+
+# Cache and logs
+.cache/
+*.log
+
+# Local configuration and secrets
+.env
+config.yaml
+
+# Editor and OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

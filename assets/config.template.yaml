@@ -1,0 +1,53 @@
+# traybeacon configuration.
+#
+# The file is a mapping of tracker ids to trackers, similar to `services`
+# in docker-compose. The id is the stable identity of the notification-area
+# icon: changing `name` keeps the icon in place, changing the id creates a
+# new icon.
+#
+# Fields of a tracker:
+#   name    human-readable name; used as the tooltip when `label` is empty;
+#           fixed, not overridable by rules
+#   icon    required, "mdi:<name>" from the embedded Material Design Icons set
+#   color   "#RRGGBB", rgb(255,255,255), (255,255,255), 255,255,255 or a
+#           color name: red, green, blue, yellow, orange, purple, gray,
+#           black, white, teal, pink, brown
+#   label   tooltip text, up to 120 characters (defaults to name, then id)
+#   tz      optional IANA zone (UTC, Europe/Moscow, ...); omitted means the
+#           system zone, "System" is also accepted
+#   visible optional, false hides the icon; the tray menu can show a hidden
+#           tracker for 20 seconds so it can be pinned again
+#   rules   optional list; evaluated top to bottom, the first match wins
+#
+# A rule must contain exactly one of:
+#   cron: "0 2 * * *"   five fields: minute hour day month weekday
+#   time:               ESPHome-like window; all fields are ANDed
+#       hours: 1-3,6-9         0-23, default "*"
+#       minutes: "*"           0-59, default "*"
+#       days_of_week: MON-FRI  SUN..SAT or 0-7, where 0 and 7 mean Sunday
+#       days_of_month: 1-31    1-31, default "*"
+#       months: 1-12           1-12, default "*"
+#
+# A rule may override icon, color, label, tz and visible. The tracker id and
+# the human-readable `name` cannot be changed by a rule; `rules` obviously
+# cannot either. Omitted state fields inherit the tracker.
+#
+# Quotes are required only for values that start with "*" or contain "#"
+# (for example cron: "0 2 * * *", color: "#e74c3c").
+#
+# An empty file (no trackers) shows a single service icon "no trackers".
+#
+# The example below has no rules, so its icon is constant. Uncomment `rules`
+# and edit it to switch the icon inside a time window.
+
+example:
+  name: Example tracker
+  icon: mdi:calendar-clock
+  color: "#3498db"
+  rules: []
+  # rules:
+  #   - time:
+  #       hours: 9-18
+  #       days_of_week: MON-FRI
+  #     icon: mdi:briefcase
+  #     color: "#2ecc71"
